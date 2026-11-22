@@ -3,6 +3,7 @@ import path from "node:path";
 import process from "node:process";
 import { createClient } from "@supabase/supabase-js";
 import { QUALITY_BANK, problemMeta } from "./quality-bank.mjs";
+import { QUESTION_IDS } from "./question-ids.mjs";
 
 const root = process.cwd();
 const envPath = path.join(root, ".env.local");
@@ -58,6 +59,9 @@ console.log(`Cleared old question bank.`);
 let inserted = 0;
 for (const problem of QUALITY_BANK) {
   const { error: insertError } = await supabase.from("practice_questions").insert({
+    // Keep the historical id when we know it: the duel harnesses map their
+    // known solutions by question id, so a reseed must not change identity.
+    ...(QUESTION_IDS[problem.slug] ? { id: QUESTION_IDS[problem.slug] } : {}),
     slug: problem.slug,
     title: problem.title,
     description: problem.description,

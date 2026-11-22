@@ -40,6 +40,8 @@ create table public.users (
   wins int not null default 0,
   losses int not null default 0,
   team_name text,
+  -- false hides this player's live duels from friends' spectate lists.
+  allow_spectate boolean not null default true,
   -- false until a new user completes username+password onboarding.
   -- All pre-existing accounts are grandfathered as true (see backfill below).
   onboarded boolean not null default false,

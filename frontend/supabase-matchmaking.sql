@@ -4,6 +4,10 @@
 -- (missing match_players.joined_at, matches.status/created_by/started_at).
 -- Run this after the reset script. Idempotent: safe to re-run.
 
+-- Spectate opt-out, used by the settings page and the live-presence route.
+alter table public.users
+  add column if not exists allow_spectate boolean not null default true;
+
 alter table public.matchmaking_queue
   add column if not exists rating int not null default 0,
   add column if not exists match_type text not null default '1v1',
