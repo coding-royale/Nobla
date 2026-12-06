@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
 import { ThemeProvider } from "../components/theme-provider";
+import { DevSocials } from "../components/dev-socials";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -46,6 +47,7 @@ export default function RootLayout({
         `}</Script>
         <ThemeProvider>
           {children}
+          <DevSocials />
         </ThemeProvider>
       </body>
     </html>
