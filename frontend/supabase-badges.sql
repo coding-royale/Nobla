@@ -22,7 +22,11 @@ CREATE TABLE IF NOT EXISTS public.user_badges (
 -- Enable RLS
 ALTER TABLE public.user_badges ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "User badges are viewable by everyone" ON public.user_badges FOR SELECT USING (true);
-CREATE POLICY "Service role can manage user badges" ON public.user_badges USING (true) WITH CHECK (true);
+-- service_role bypasses RLS anyway. Scope this policy to it explicitly: without
+-- the TO clause it applies to PUBLIC, which let anyone insert or delete badges.
+DROP POLICY IF EXISTS "Service role can manage user badges" ON public.user_badges;
+CREATE POLICY "Service role can manage user badges" ON public.user_badges
+  FOR ALL TO service_role USING (true) WITH CHECK (true);
 
 -- Insert some default badges
 INSERT INTO public.badges (name, description, icon) VALUES

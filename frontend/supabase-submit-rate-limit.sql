@@ -36,6 +36,13 @@ create table if not exists public.submit_rate_limits (
 create index if not exists idx_submit_rate_limits_window
   on public.submit_rate_limits (window_start);
 
+-- PostgREST exposes every public table, so RLS must be on even though only the
+-- service role (which bypasses RLS) and bump_submit_rate() touch this table.
+-- Without this, anyone with the project URL could read or rewrite the counters.
+alter table public.submit_rate_limits enable row level security;
+revoke all on table public.submit_rate_limits from anon;
+revoke all on table public.submit_rate_limits from authenticated;
+
 create or replace function public.bump_submit_rate(
   p_user_id uuid,
   p_limit int,

@@ -62,6 +62,7 @@ create or replace function public.safe_timestamptz(value text)
 returns timestamptz
 language sql
 immutable
+set search_path = ''
 as $$
   select case
     when value ~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}' then value::timestamptz
@@ -73,6 +74,7 @@ create or replace function public.safe_int(value text)
 returns int
 language sql
 immutable
+set search_path = ''
 as $$
   select case when value ~ '^-?\d+$' then value::int else null end;
 $$;
@@ -371,3 +373,12 @@ revoke all on function public.matchmaking_pair(uuid) from public;
 revoke all on function public.matchmaking_pair(uuid) from anon;
 revoke all on function public.matchmaking_pair(uuid) from authenticated;
 grant execute on function public.matchmaking_pair(uuid) to service_role;
+
+-- Helpers are only called from the SECURITY DEFINER functions above, which run
+-- as the owner. Nothing else needs them, so keep them off the public API too.
+revoke all on function public.safe_int(text) from public;
+revoke all on function public.safe_int(text) from anon;
+revoke all on function public.safe_int(text) from authenticated;
+revoke all on function public.safe_timestamptz(text) from public;
+revoke all on function public.safe_timestamptz(text) from anon;
+revoke all on function public.safe_timestamptz(text) from authenticated;
